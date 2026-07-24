@@ -36,7 +36,16 @@ def is_valid_url(url: str) -> bool:
     """Basic sanity check: does this look like a real http(s) URL?"""
     try:
         parsed = urlparse(url)
-        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        netloc = parsed.netloc
+        if not netloc or " " in netloc:
+            return False
+        # A real hostname has at least one dot (example.com), unless it's
+        # "localhost" or a raw IP — good enough for our purposes here.
+        if "." not in netloc and netloc != "localhost":
+            return False
+        return True
     except Exception:
         return False
 
@@ -136,4 +145,4 @@ def analyze():
 
 
 if __name__ == "__main__":
-    app.run(debug=False, host="0.0.0.0", port=5001)
+    app.run(debug=False, host="0.0.0.0", port=5000)
